@@ -33,13 +33,25 @@ Get-ChildItem -Path "$HOME\.bun\bin\qmd*" | Remove-Item -Force
 ### 步骤：
 1. **进入项目目录**：
    ```powershell
-   cd d:\mcpServer\qmd
+   cd d:\MoneyProjects\qmd
    ```
-2. **执行本地全局链接**：
+2. **安装依赖**：
+   ```powershell
+   pnpm install
+   ```
+3. **执行本地全局链接**：
    ```powershell
    bun link
    ```
-   *或者使用：* `bun install -g ./`
+
+### GPU 加速 (可选)
+如果你有 NVIDIA GPU，可以安装 CUDA 支持以获得 5-10x 性能提升：
+
+```powershell
+pnpm add -D @node-llama-cpp/win-x64-cuda@3.14.5
+```
+
+> 📖 详细配置请参考 [CUDA_SETUP.md](./CUDA_SETUP.md)
 
 ### 为什么这样做？
 *   **自动生成适配脚本**：Bun 会识别新的 `package.json` 配置，为 Windows 自动生成 `qmd.cmd`。
@@ -72,5 +84,22 @@ qmd query "我想找关于XX的内容"
 ---
 
 ## 💡 维护小贴士
-*   **数据库清理**：如果想重置索引，运行 `qmd cleanup` 或手动删除 `.cache/qmd` 文件夹。
-*   **模型文件**：模型会自动下载到 `.cache/qmd/models`，无需手动干预。
+*   **数据库清理**：如果想重置索引，运行 `qmd cleanup` 或手动删除 `C:/Users/用户名/.cache/qmd` 文件夹。
+*   **模型文件**：模型会自动下载到 `C:/Users/用户名/.cache/qmd/models`，无需手动干预。
+*   **GPU 加速**：安装 CUDA 支持后，模型加载时会自动检测并使用 GPU，查看 [CUDA_SETUP.md](./CUDA_SETUP.md) 了解详情。
+
+---
+
+## 🐛 故障排除
+
+### 找不到 `qmd` 命令
+1. 确认 Bun 的全局 bin 目录在 PATH 中：`$HOME\.bun\bin`
+2. 重新运行 `bun link`
+3. 重启终端
+
+### `/bin/bash` 错误
+- 这是旧版本的问题，请按照第 1 节清理旧版本
+
+### 性能慢
+- 考虑安装 CUDA 支持（如有 NVIDIA GPU）
+- 使用更小的量化模型（如 Q4_K_M）

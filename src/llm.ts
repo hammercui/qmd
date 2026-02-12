@@ -18,6 +18,23 @@ import { homedir } from "os";
 import { join } from "path";
 import { existsSync, mkdirSync, statSync, unlinkSync, readdirSync, readFileSync, writeFileSync } from "fs";
 
+// Get CUDA binary path if available (Windows only)
+function getCudaBinaryPath(): string | undefined {
+  if (process.platform !== "win32") {
+    return undefined;
+  }
+  try {
+    // Dynamically import CUDA binary package
+    const cudaPackage = "@node-llama-cpp/win-x64-cuda";
+    const cudaModule = require(cudaPackage + "/dist/index.js");
+    const binsInfo = cudaModule.getBinsDir();
+    return join(binsInfo.binsDir, "win-x64-cuda");
+  } catch (e) {
+    // CUDA binary not available
+    return undefined;
+  }
+}
+
 // =============================================================================
 // Embedding Formatting Functions
 // =============================================================================
@@ -491,7 +508,13 @@ export class LlamaCpp implements LLM {
    */
   private async ensureLlama(): Promise<Llama> {
     if (!this.llama) {
-      this.llama = await getLlama({ logLevel: LlamaLogLevel.error });
+      const llamaOptions: any = { logLevel: LlamaLogLevel.error };
+      const cudaBinary = getCudaBinaryPath();
+      if (cudaBinary) {
+        llamaOptions.llamaBins = cudaBinary;
+        console.log(`[qmd] Using CUDA: ${cudaBinary}`);
+      }
+      this.llama = await getLlama(llamaOptions);
     }
     return this.llama;
   }

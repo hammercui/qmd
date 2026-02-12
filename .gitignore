@@ -11,5 +11,8 @@ texts/
 !WINDOWS_INSTALL.md
 !skills/**/*.md
 !finetune/*.md
+!docs/**/*.md
 finetune/outputs/
 finetune/data/train/
+nul
+pnpm-lock.yaml
