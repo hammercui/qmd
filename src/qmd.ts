@@ -400,7 +400,9 @@ async function updateCollections(): Promise<void> {
     if (yamlCol?.update) {
       console.log(`${c.dim}    Running update command: ${yamlCol.update}${c.reset}`);
       try {
-        const proc = Bun.spawn(["/usr/bin/env", "bash", "-c", yamlCol.update], {
+        const isWindows = process.platform === "win32";
+        const shellArgs = isWindows ? ["cmd", "/c", yamlCol.update] : ["/usr/bin/env", "bash", "-c", yamlCol.update];
+        const proc = Bun.spawn(shellArgs, {
           cwd: col.pwd,
           stdout: "pipe",
           stderr: "pipe",
